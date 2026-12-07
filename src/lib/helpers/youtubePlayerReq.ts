@@ -73,7 +73,12 @@ export const youtubePlayerReq = async (
         console.log(
             "[WARNING] No URLs found for adaptive formats. Falling back to other YT clients.",
         );
+        // VISIONOS first: since 2026-12-07 googlevideo answers 403 after the
+        // first ~1 MB of TV_SIMPLY, ANDROID_VR and IOS URLs (with or without
+        // a `pot`), while VISIONOS URLs are served in full and need no
+        // deciphering.
         const innertubeClientsTypeFallback = [
+            "VISIONOS",
             "TV_SIMPLY",
             "ANDROID_VR",
             "MWEB",
@@ -97,12 +102,9 @@ export const youtubePlayerReq = async (
                         .adaptiveFormats[0].signatureCipher
                 )
             ) {
-                const fallbackFormats =
-                    youtubePlayerResponseFallback.data.streamingData.formats;
-                if (fallbackFormats?.length) {
-                    youtubePlayerResponse.data.streamingData.formats =
-                        fallbackFormats;
-                }
+                // Serve adaptive formats only: the original client's muxed
+                // formats have no playable URLs, and VISIONOS has none.
+                youtubePlayerResponse.data.streamingData.formats = [];
                 youtubePlayerResponse.data.streamingData.adaptiveFormats =
                     youtubePlayerResponseFallback.data.streamingData
                         .adaptiveFormats;
